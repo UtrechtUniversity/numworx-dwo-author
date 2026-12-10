@@ -14,7 +14,9 @@ import fi.euclides.model.Model;
 import fi.euclides.model.Punt;
 import fi.euclides.model.Segment;
 import fi.euclides.model.Track;
+import fi.euclides.model.Triangle;
 import fi.euclides.model.VrijPunt;
+import fi.euclides.proof.DrieOpEenRij;
 import fi.euclides.swing.AWTViewer;
 import nl.numworx.fsm.shared.FSMMapper;
 import nl.numworx.fsm.shared.Hits;
@@ -90,13 +92,32 @@ public class InstanceViewer extends AWTViewer {
 
 	@Override
 	public void visitSegment(Segment s) {
+		if (trail) {
+			g.setStroke(new BasicStroke(1));
+			super.visitSegment(s);
+			return;
+		}
+		
 		selectColor(s);
 		g.setStroke(new BasicStroke(3));
+
 		double hyp = Math.hypot(s.getDX(), s.getDY());
-		double x1 = s.getX1() + pointSize/2.0 * s.getDX() / hyp;
-		double y1 = s.getY1() + pointSize/2.0 * s.getDY() / hyp;
+		double x1, y1;
+		if (s.getP1().isVisible())
+		{ x1 = s.getX1() + pointSize/2.0 * s.getDX() / hyp;
+		  y1 = s.getY1() + pointSize/2.0 * s.getDY() / hyp;
+		} else {
+			x1 = s.getX1();
+			y1 = s.getY1();
+		}
+		 
 		double x2 = s.getX2() - pointSize/2.0 * s.getDX() / hyp;
 		double y2 = s.getY2() - pointSize/2.0 * s.getDY() / hyp;
+		if (tracking && s.getP2().getIndex() == 0) {
+			x2 = s.getX2();
+			y2 = s.getY2();
+		}
+		
 		String name = mapper.toString(s);
 		Segment o = s;
 		s = new Segment(new VrijPunt(x1, y1), new VrijPunt(x2, y2));
@@ -142,12 +163,27 @@ public class InstanceViewer extends AWTViewer {
 		selectColor(b);
 		Float width = 3f; // segment width
 		g.setStroke(new BasicStroke(width));
-		double d = b.getD();
-		double s = b.getStart();
-		double l = b.length();
-		drawArc(b.getX(), b.getY(), d, s, l);
-		Punt end = Boog.endOf(b);
-		Punt center = b.getCenter();
+		Punt a = Boog.startOf(b);
+		Punt m = (Punt) b.getDepend()[1];
+		final Punt c = Boog.endOf(b);
+		Segment seg = new Segment(a,m);
+		double hyp = Math.hypot(seg.getDX(), seg.getDY());
+		double x1 = seg.getX1() + pointSize/2.0 * seg.getDX() / hyp;
+		double y1 = seg.getY1() + pointSize/2.0 * seg.getDY() / hyp;
+		seg = new Segment(m, c);
+		double x2 = seg.getX2() - pointSize/2.0 * seg.getDX() / hyp;
+		double y2 = seg.getY2() - pointSize/2.0 * seg.getDY() / hyp;
+		seg = new Segment(new VrijPunt(x1, y1), new VrijPunt(x2, y2));
+		a = m;
+		Boog bb = 
+				c.getIndex() <= 0 ? b :
+				new Boog(seg.getP1(), a, seg.getP2());
+		double d = bb.getD();
+		double s = bb.getStart();
+		double l = bb.length();
+		drawArc(bb.getX(), bb.getY(), d, s, l);
+		Punt end = Boog.endOf(bb);
+		Punt center = bb.getCenter();
 		double xd = end.getXd();
 		double yd = end.getYd();
 		double dx = xd - center.getXd();
@@ -158,11 +194,20 @@ public class InstanceViewer extends AWTViewer {
 		if(len < tiplen*3) tiplen = len/3;
 		dx *= tiplen / len; 
 		dy *= tiplen/len; 
-		
+
+		a = (Punt) bb.getDepend()[1];
+		boolean ddd = DrieOpEenRij.bracketn(Boog.startOf(bb), end, a).doubleValue() > 0;
+		if (!ddd) { dx = -dx; dy = -dy; }
+
 		tip(end, -dy, dx, xd, yd);		
 		String name = mapper.toString(b);
 		if (name != null) {
 			Punt punt = b.getCenter();
+			if (c.getIndex()>0) 
+			{
+				punt = (Punt) b.getDepend()[1];
+			}
+			if (end.getIndex()>0) punt = (Punt) b.getDepend()[1];
 			g.drawString(name, (float) punt.getXd(), (float) punt.getYd());
 		}
 	}
@@ -173,6 +218,12 @@ public class InstanceViewer extends AWTViewer {
 		if (clz == Component.class) return (T) parent;
 		
 		return super.adapt(clz);
+	}
+
+	@Override
+	public void visitTriangle(Triangle t) {
+		// TODO Auto-generated method stub
+		super.visitTriangle(t);
 	}
 
 }

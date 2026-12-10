@@ -3,7 +3,7 @@
   <parent>
     <groupId>fi.wiskopdr</groupId>
     <artifactId>wiskopdr-parent</artifactId>
-    <version>3.0.0</version>
+    <version>3.0.3</version>
     <relativePath>../WiskOpdrParent</relativePath>
   </parent>
   <groupId>nl.numworx.fsm</groupId>
@@ -52,6 +52,11 @@
 			<scope>runtime</scope>
 		</dependency>
 		<dependency>
+			<groupId>nl.numworx.geodefiner</groupId>
+			<artifactId>geodefiner-common</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
 			<groupId>javax.inject</groupId>
 			<artifactId>javax.inject</artifactId>
 			<version>1</version>
@@ -78,7 +83,13 @@
 	       <scope>provided</scope>
 	    </dependency>
 
-	</dependencies>
+		<dependency>
+			<groupId>junit</groupId>
+			<artifactId>junit</artifactId>
+			<version>4.12</version>
+			<scope>test</scope>
+		</dependency>
+  </dependencies>
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<jarsigner.skip>true</jarsigner.skip>

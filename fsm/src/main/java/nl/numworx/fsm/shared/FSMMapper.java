@@ -44,24 +44,14 @@ public class FSMMapper implements NameMapper {
 	@Override
 	public void rename(Destroyable p, String name) {
 		if (name != null && name.isEmpty()) name = null; // only null, not empty
+		String old = toString(p);
+		DefaultAdapter.getDefault(p).put(String.class, name);
 		Map<String, Destroyable> m = edges;
 		if (p instanceof Punt) {
 			m = points;
 		}
-		String old = toString(p);
-		Destroyable d = name != null ? m.get(name) : null;
-		
-			if (p == d) {
-				// same? old == name?
-			} else if (d != null) {
-				// don't
-			} else {
-				if (old != null) m.remove(old, p);
-				if (name != null) m.put(name, p);
-				DefaultAdapter.getDefault(p).put(String.class, name);
-			}
-		
-
+		if (old != null) m.remove(old, p);
+		if(name != null) m.put(name, p);
 	}
 
 }
